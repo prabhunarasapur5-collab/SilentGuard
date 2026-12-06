@@ -139,10 +139,10 @@ export function AddWebsitePage() {
     <WorkspaceLayout breadcrumbs={['SilentGuard', 'Add Website']}>
       <div className="max-w-4xl space-y-6">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-white">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#F8FAFC]">
             Register a Website
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400 leading-relaxed">
+          <p className="mt-1.5 text-sm text-[#94A3B8] leading-relaxed">
             Register a publicly reachable HTTP/HTTPS website URL for on-demand browser reliability
             scanning, and optionally attach silent-failure DOM assertions.
           </p>
@@ -151,7 +151,7 @@ export function AddWebsitePage() {
         <form
           onSubmit={(e) => void handleSubmit(e, false)}
           noValidate
-          className="rounded-xl border border-[#1F2735] bg-[#11151D] p-6 sm:p-8 space-y-6"
+          className="rounded-xl sg-obsidian-card p-6 sm:p-8 space-y-6"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-2">
@@ -167,7 +167,7 @@ export function AddWebsitePage() {
                   if (nameError) setNameError(null);
                 }}
                 placeholder="e.g., Acme Storefront"
-                className="w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                className="sg-surface-hover w-full rounded-md border border-white/[0.1] bg-[#090A0F] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 hover:border-white/[0.18] focus:border-blue-500 focus:outline-none"
               />
               {nameError && (
                 <p role="alert" className="flex items-center gap-1.5 text-xs text-red-400">
@@ -191,7 +191,7 @@ export function AddWebsitePage() {
                 }}
                 onBlur={handleUrlBlur}
                 placeholder="https://app.example.com"
-                className="w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                className="sg-surface-hover w-full rounded-md border border-white/[0.1] bg-[#090A0F] px-3.5 py-2.5 font-mono text-sm text-[#F8FAFC] placeholder:text-slate-500 hover:border-white/[0.18] focus:border-blue-500 focus:outline-none"
               />
               {urlError && (
                 <p role="alert" className="flex items-center gap-1.5 text-xs text-red-400">
@@ -211,24 +211,24 @@ export function AddWebsitePage() {
           <div className="rounded-lg border border-[#1F2735] bg-[#0D1017] p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-xs font-semibold text-slate-200">
+                <h2 className="text-xs font-semibold text-slate-200 tabular-nums">
                   Optional Silent-Failure Assertions ({draftChecks.length}/{MAX_PROJECT_CHECKS})
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-400">
                   Verify expected text or visible DOM elements on same-origin pages (you can also manage these later on the website details page).
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAssertionsBuilder((prev) => !prev)}
-                className="rounded-md border border-[#2D3748] bg-[#161B26] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap"
+                className="sg-press rounded-md border border-[#2D3748] bg-[#161B26] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-[#1C2230] hover:border-slate-500 whitespace-nowrap"
               >
                 {showAssertionsBuilder ? 'Hide Assertion Form' : 'Add Assertions'}
               </button>
             </div>
 
             {showAssertionsBuilder && (
-              <div className="pt-3 border-t border-[#1F2735] space-y-4">
+              <div className="sg-panel-enter pt-3 border-t border-[#1F2735] space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div className="space-y-1">
                     <label htmlFor="init-check-name" className="block text-[11px] text-slate-400">
@@ -391,14 +391,14 @@ export function AddWebsitePage() {
             <button
               type="button"
               onClick={() => navigate({ page: 'dashboard' })}
-              className="rounded-md border border-[#2D3748] px-4 py-2 text-xs font-medium text-slate-300 hover:bg-[#161B26] hover:text-white transition-colors"
+              className="sg-press rounded-md border border-[#2D3748] px-4 py-2 text-xs font-medium text-slate-300 hover:bg-[#161B26] hover:border-slate-500 hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md border border-[#2D3748] bg-[#161B26] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
+              className="sg-press rounded-md border border-[#2D3748] bg-[#161B26] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1C2230] hover:border-slate-500 disabled:opacity-50"
             >
               Save Website
             </button>
@@ -406,7 +406,7 @@ export function AddWebsitePage() {
               type="button"
               disabled={submitting}
               onClick={(e) => void handleSubmit(e, true)}
-              className="rounded-md bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50 transition-colors"
+              className="sg-press rounded-md bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
             >
               Save &amp; Start Scan
             </button>

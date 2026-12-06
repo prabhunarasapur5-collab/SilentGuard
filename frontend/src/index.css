@@ -2,23 +2,28 @@
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #0b0d12;
-  --color-surface: #11151d;
-  --color-surface-raised: #161b26;
-  --color-border-subtle: #1f2735;
-  --color-border-strong: #2d3748;
+  --color-canvas: #090a0f;
+  --color-surface: #11131a;
+  --color-surface-raised: #171a24;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #94a3b8;
   --color-accent: #3b82f6;
   --color-accent-hover: #2563eb;
+
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-interact: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: var(--color-canvas);
-    color: #e6eaf2;
+    background-color: #090a0f;
+    color: #f8fafc;
     scroll-behavior: smooth;
   }
 
@@ -27,17 +32,59 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
   body {
-    letter-spacing: 0.008em;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
     overflow-x: hidden;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid rgba(59, 130, 246, 0.9);
+    outline-offset: 2px;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+.sg-obsidian-card {
+  background-color: #11131a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.sg-card-interactive {
+  transition-property: transform, background-color, border-color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sg-card-interactive:hover {
+  background-color: #171a24;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.sg-spotlight-glow {
+  background: radial-gradient(
+    360px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+    rgba(59, 130, 246, 0.12),
+    rgba(255, 255, 255, 0.035) 42%,
+    transparent 74%
+  );
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes sg-fade-in {
@@ -51,13 +98,75 @@
   }
 }
 
+@keyframes sg-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sg-list-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .sg-page-enter {
-  animation: sg-fade-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sg-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sg-panel-enter {
+  animation: sg-panel-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sg-list-item-enter {
+  animation: sg-list-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--sg-index, 0), 8) * 24ms);
+}
+
+.sg-press {
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sg-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sg-surface-hover {
+  transition-property: background-color, border-color, color;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-page-enter {
-    animation: none;
+  .sg-page-enter,
+  .sg-panel-enter,
+  .sg-list-item-enter {
+    animation: none !important;
+  }
+  .sg-press,
+  .sg-surface-hover,
+  .sg-card-interactive,
+  .sg-spotlight-glow {
+    transition-duration: 0.01ms !important;
+  }
+  .sg-press:active:not(:disabled),
+  .sg-card-interactive:hover {
+    transform: none !important;
+  }
+  .sg-spotlight-glow {
+    display: none;
   }
   html {
     scroll-behavior: auto;

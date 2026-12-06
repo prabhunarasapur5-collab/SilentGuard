@@ -248,12 +248,12 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
     <WorkspaceLayout
       breadcrumbs={['SilentGuard', 'Websites', project.name]}
       primaryAction={
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {completedScansCount >= 2 && (
             <button
               type="button"
               onClick={() => navigate({ page: 'history', projectId: project.id })}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#2D3748] bg-[#11151D] px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-[#161B26] hover:text-white transition-colors whitespace-nowrap"
+              className="sg-press inline-flex items-center gap-2 rounded-md border border-[#2D3748] bg-[#11151D] px-4 py-2 text-xs font-medium text-slate-200 hover:bg-[#161B26] hover:border-slate-500 hover:text-white whitespace-nowrap"
             >
               <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
               Compare Scans
@@ -262,7 +262,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
           <button
             type="button"
             onClick={() => void startScanForProject(project)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors whitespace-nowrap"
+            className="sg-press inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 whitespace-nowrap"
           >
             <Play className="h-3.5 w-3.5" aria-hidden="true" />
             Start Scan
@@ -271,26 +271,26 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
       }
     >
       <div className="space-y-8">
-        <section className="rounded-xl border border-[#1F2735] bg-[#11151D] p-6">
+        <section className="rounded-xl sg-obsidian-card p-6">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
             <div className="space-y-2 min-w-0">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#94A3B8]">
                 {project.latestScan ? (
                   <ScanStatusLabel status={project.latestScan.status} />
                 ) : (
-                  <span className="text-slate-400">Awaiting first scan</span>
+                  <span className="text-[#94A3B8]">Awaiting first scan</span>
                 )}
                 <span aria-hidden="true">·</span>
                 <span>Public URL Inspection</span>
                 {dataMode === 'demo' && <DemoDataBadge />}
               </div>
-              <h1 className="font-display text-2xl font-bold tracking-tight text-white">
+              <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#F8FAFC]">
                 {project.name}
               </h1>
-              <p className="font-mono text-xs text-slate-400 break-all">{project.url}</p>
+              <p className="font-mono text-xs text-[#94A3B8] break-all">{project.url}</p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 lg:gap-6 shrink-0 border-t lg:border-t-0 pt-4 lg:pt-0 border-[#1F2735]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 lg:gap-6 shrink-0 border-t lg:border-t-0 pt-4 lg:pt-0 border-white/[0.08]">
               <div>
                 <p className="text-xs text-slate-400">
                   {latestHealthScore !== null ? 'Health Score' : 'Issue Severity'}
@@ -326,8 +326,8 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
         </section>
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-xl border border-[#1F2735] bg-[#11151D] overflow-hidden flex flex-col">
-            <div className="px-5 py-3.5 border-b border-[#1F2735] flex flex-wrap items-center justify-between gap-3">
+          <div className="lg:col-span-7 rounded-xl sg-obsidian-card overflow-hidden flex flex-col">
+            <div className="px-5 py-3.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-sm font-semibold text-white">
                   Website Preview
@@ -413,7 +413,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
             )}
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-[#1F2735] bg-[#11151D] p-6 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-xl sg-obsidian-card p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
                 <h2 className="font-display text-sm font-semibold text-white">
@@ -517,13 +517,13 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
             </div>
 
             {latestScan && latestScan.status === ScanStatus.Completed && (
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <div className="mt-5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() =>
                     navigate({ page: 'scan-results', scanId: latestScan.id })
                   }
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-[#161B26] border border-[#2D3748] px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+                  className="sg-press flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-[#161B26] border border-[#2D3748] px-4 py-2 text-xs font-medium text-white hover:bg-[#1C2333] hover:border-slate-500 whitespace-nowrap"
                 >
                   Inspect Results
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -533,7 +533,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
                   onClick={() =>
                     navigate({ page: 'diagnostic-report', scanId: latestScan.id })
                   }
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md border border-blue-500/40 bg-blue-600/10 px-3.5 py-2 text-xs font-medium text-blue-300 hover:bg-blue-600/20 transition-colors whitespace-nowrap"
+                  className="sg-press flex-1 inline-flex items-center justify-center gap-2 rounded-md border border-blue-500/40 bg-blue-600/10 px-4 py-2 text-xs font-medium text-blue-300 hover:bg-blue-600/20 hover:border-blue-400/60 whitespace-nowrap"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   Diagnostic Report
@@ -545,14 +545,14 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
 
         <section
           aria-label="Configured Assertions"
-          className="rounded-xl border border-[#1F2735] bg-[#11151D] overflow-hidden"
+          className="rounded-xl sg-obsidian-card overflow-hidden"
         >
-          <div className="px-6 py-4 border-b border-[#1F2735] flex flex-wrap items-center justify-between gap-4">
+          <div className="px-6 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-white">
+              <h2 className="font-display text-base font-semibold text-white tabular-nums">
                 Configured Assertions ({checks.length}/{MAX_PROJECT_CHECKS})
               </h2>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-400">
                 Verify required text (<span className="font-mono text-slate-300">text_present</span>) or visible DOM elements (<span className="font-mono text-slate-300">element_visible</span>) on same-origin pages. Assertions on pages that fail to load are marked{' '}
                 <span className="font-mono text-slate-300">not_evaluated</span> rather than passed or failed.
               </p>
@@ -561,7 +561,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
               type="button"
               disabled={checks.length >= MAX_PROJECT_CHECKS || savingChecks}
               onClick={openAddCheckForm}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="sg-press inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50 whitespace-nowrap"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Add Assertion
@@ -569,7 +569,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
           </div>
 
           {checkFeedback && (
-            <div className="mx-6 mt-4 flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-950/25 px-3.5 py-2 text-xs text-emerald-300">
+            <div className="sg-panel-enter mx-6 mt-4 flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-950/25 px-4 py-2 text-xs text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{checkFeedback}</span>
             </div>
@@ -579,7 +579,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
             <form
               onSubmit={(e) => void handleSaveCheckForm(e)}
               noValidate
-              className="m-6 rounded-lg border border-[#2D3748] bg-[#0D1017] p-5 space-y-4"
+              className="sg-panel-enter m-6 rounded-lg border border-[#2D3748] bg-[#0D1017] p-5 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-semibold text-white">
@@ -733,26 +733,26 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
               {checks.map((chk, idx) => (
                 <div
                   key={chk.id}
-                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#161B26]/40 transition-colors"
+                  className="sg-surface-hover px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#161B26]/55"
                 >
                   <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-white">{chk.name}</span>
                       <SeverityLabel severity={chk.severity} />
-                      <span className="font-mono text-[11px] rounded bg-[#0B0D12] border border-[#1F2735] px-1.5 py-0.5 text-slate-300">
+                      <span className="font-mono text-[11px] rounded bg-[#0B0D12] border border-[#1F2735] px-2 py-0.5 text-slate-300">
                         {chk.type}
                       </span>
                       {!chk.enabled && (
-                        <span className="text-[11px] text-slate-500">(Disabled)</span>
+                        <span className="text-[11px] text-slate-400">(Disabled)</span>
                       )}
                     </div>
                     <div className="font-mono text-xs text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="truncate max-w-md">{chk.pageUrl}</span>
                       {chk.selector && (
-                        <span className="text-slate-500">selector: {chk.selector}</span>
+                        <span className="text-slate-400">selector: {chk.selector}</span>
                       )}
                       {chk.expectedText && (
-                        <span className="text-slate-500">text: &quot;{chk.expectedText}&quot;</span>
+                        <span className="text-slate-400">text: &quot;{chk.expectedText}&quot;</span>
                       )}
                     </div>
                   </div>
@@ -762,10 +762,10 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
                       type="button"
                       disabled={savingChecks}
                       onClick={() => void handleToggleCheck(idx)}
-                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      className={`sg-press rounded-md border px-3 py-1.5 text-xs font-medium ${
                         chk.enabled
                           ? 'border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-950/40'
-                          : 'border-[#2D3748] bg-[#161B26] text-slate-400 hover:text-white'
+                          : 'border-[#2D3748] bg-[#161B26] text-slate-400 hover:border-slate-500 hover:text-white'
                       }`}
                     >
                       {chk.enabled ? 'Enabled' : 'Disabled'}
@@ -775,7 +775,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
                       aria-label={`Edit ${chk.name}`}
                       disabled={savingChecks}
                       onClick={() => openEditCheckForm(idx)}
-                      className="rounded-md border border-[#2D3748] p-1.5 text-slate-400 hover:bg-[#161B26] hover:text-white"
+                      className="sg-press rounded-md border border-[#2D3748] p-2 text-slate-400 hover:bg-[#161B26] hover:border-slate-500 hover:text-white"
                     >
                       <Edit2 className="h-3.5 w-3.5" />
                     </button>
@@ -784,7 +784,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
                       aria-label={`Remove ${chk.name}`}
                       disabled={savingChecks}
                       onClick={() => void handleRemoveCheck(idx)}
-                      className="rounded-md border border-[#2D3748] p-1.5 text-slate-400 hover:bg-red-950/40 hover:text-red-400"
+                      className="sg-press rounded-md border border-[#2D3748] p-2 text-slate-400 hover:bg-red-950/40 hover:border-red-500/40 hover:text-red-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -795,16 +795,16 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
           )}
         </section>
 
-        <section className="rounded-xl border border-[#1F2735] bg-[#11151D] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#1F2735] flex items-center justify-between gap-4">
-            <h2 className="font-display text-base font-semibold text-white">
+        <section className="rounded-xl sg-obsidian-card overflow-hidden">
+          <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
+            <h2 className="font-display text-base font-semibold text-white tabular-nums">
               Scan History ({projectScans.length})
             </h2>
             {completedScansCount >= 2 && (
               <button
                 type="button"
                 onClick={() => navigate({ page: 'history', projectId: project.id })}
-                className="text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap"
+                className="sg-press text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap"
               >
                 Compare two scans
               </button>
@@ -835,30 +835,30 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
                       scan.status === ScanStatus.Queued || scan.status === ScanStatus.Running;
                     const summary = scan.summary;
                     return (
-                      <tr key={scan.id} className="hover:bg-[#161B26]/50 transition-colors">
-                        <td className="py-3.5 pl-6 pr-4 font-mono text-xs text-white">
+                      <tr key={scan.id} className="sg-surface-hover hover:bg-[#161B26]/65">
+                        <td className="py-4 pl-6 pr-4 font-mono text-xs text-white tabular-nums">
                           {scan.id}
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-slate-400 tabular-nums whitespace-nowrap">
+                        <td className="py-4 px-4 font-mono text-xs text-slate-400 tabular-nums whitespace-nowrap">
                           {formatTimestamp(scan.startedAt)}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-300 capitalize">
+                        <td className="py-4 px-4 text-xs text-slate-300 capitalize">
                           {scan.scanKind.replace('_', ' ')}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-4 px-4">
                           <ScanStatusLabel status={scan.status} />
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-xs tabular-nums text-white">
+                        <td className="py-4 px-4 text-right font-mono text-xs tabular-nums text-white">
                           {summary
                             ? summary.healthScore !== null
                               ? `${summary.healthScore}%`
                               : `${summary.critical}C / ${summary.high}H / ${summary.medium}M / ${summary.low}L`
                             : '—'}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-xs tabular-nums text-slate-300">
+                        <td className="py-4 px-4 text-right font-mono text-xs tabular-nums text-slate-300">
                           {formatDurationMs(summary?.durationMs)}
                         </td>
-                        <td className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap space-x-3">
+                        <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap space-x-3">
                           <button
                             type="button"
                             onClick={() =>
@@ -868,7 +868,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
                                   : { page: 'scan-results', scanId: scan.id }
                               )
                             }
-                            className="text-xs font-medium text-blue-400 hover:text-blue-300"
+                            className="sg-press text-xs font-medium text-blue-400 hover:text-blue-300"
                           >
                             {isActive ? 'Progress' : scan.status === ScanStatus.Completed ? 'Results' : 'Details'}
                           </button>
@@ -878,7 +878,7 @@ export function ProjectDetailsPage({ projectId }: ProjectDetailsPageProps) {
                               onClick={() =>
                                 navigate({ page: 'diagnostic-report', scanId: scan.id })
                               }
-                              className="text-xs font-medium text-slate-300 hover:text-white"
+                              className="sg-press text-xs font-medium text-slate-300 hover:text-white"
                             >
                               Report
                             </button>

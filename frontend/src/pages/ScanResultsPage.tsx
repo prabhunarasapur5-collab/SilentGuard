@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -19,6 +19,7 @@ import {
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 import { WorkspaceLayout } from '../components/WorkspaceLayout';
+import { SpotlightCard } from '../components/SpotlightCard';
 import {
   ConfidenceLabel,
   DemoDataBadge,
@@ -166,11 +167,11 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
     <WorkspaceLayout
       breadcrumbs={['SilentGuard', displayName, 'Scan Results']}
       primaryAction={
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => navigate({ page: 'history', projectId: scan.projectId })}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#2D3748] bg-[#11151D] px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-[#161B26] hover:text-white transition-colors whitespace-nowrap"
+            className="sg-press inline-flex items-center gap-2 rounded-md border border-white/[0.1] bg-[#11131A] px-4 py-2 text-xs font-medium text-[#F8FAFC] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:bg-[#171A24] hover:border-white/[0.18] whitespace-nowrap"
           >
             <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
             Compare Releases
@@ -178,7 +179,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
           <button
             type="button"
             onClick={() => navigate({ page: 'diagnostic-report', scanId: scan.id })}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors whitespace-nowrap"
+            className="sg-press inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-blue-500 whitespace-nowrap"
           >
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
             Diagnostic Report
@@ -189,16 +190,16 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
       <div className="space-y-8">
         <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs text-slate-400">
+            <p className="font-mono text-xs text-[#94A3B8] tabular-nums">
               {scan.targetUrl} · {scan.id} · {formatTimestamp(scan.startedAt)}
             </p>
-            <div className="mt-1 flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-white">
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#F8FAFC]">
                 {displayName} — Scan Results
               </h1>
               {dataMode === 'demo' && <DemoDataBadge />}
             </div>
-            <p className="mt-1.5 text-sm text-slate-300 max-w-3xl leading-relaxed">
+            <p className="mt-2 text-sm text-slate-300 max-w-3xl leading-relaxed">
               {scan.progress.message}
             </p>
           </div>
@@ -206,80 +207,80 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5">
+            <SpotlightCard className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#94A3B8]">
                   {summary.healthScore !== null ? 'Health Score' : 'Severity Breakdown'}
                 </p>
                 {dataMode === 'demo' && <DemoDataBadge />}
               </div>
               {summary.healthScore !== null ? (
                 <>
-                  <p className="mt-2 font-mono text-2xl font-bold text-white tabular-nums">
+                  <p className="mt-2 font-mono text-2xl font-bold text-[#F8FAFC] tabular-nums">
                     {summary.healthScore}%
                   </p>
-                  <p className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
+                  <p className="mt-1 font-mono text-xs text-[#94A3B8] tabular-nums">
                     {summary.critical}C / {summary.high}H / {summary.medium}M / {summary.low}L
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="mt-2 font-mono text-lg font-bold text-white tabular-nums">
+                  <p className="mt-2 font-mono text-lg font-bold text-[#F8FAFC] tabular-nums">
                     <span className="text-red-400">{summary.critical}C</span>{' '}
                     <span className="text-orange-400">{summary.high}H</span>{' '}
                     <span className="text-amber-400">{summary.medium}M</span>{' '}
                     <span className="text-sky-400">{summary.low}L</span>
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#94A3B8]">
                     Health score not emitted for this scan
                   </p>
                 </>
               )}
-            </div>
+            </SpotlightCard>
 
-            <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5">
+            <SpotlightCard className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-slate-400">Critical &amp; High Issues</p>
+                <p className="text-xs text-[#94A3B8]">Critical &amp; High Issues</p>
                 {dataMode === 'demo' && <DemoDataBadge />}
               </div>
               <p className="mt-2 font-mono text-2xl font-bold text-red-400 tabular-nums">
                 {summary.critical + summary.high}
               </p>
-              <p className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
+              <p className="mt-1 font-mono text-xs text-[#94A3B8] tabular-nums">
                 {summary.critical} critical · {summary.high} high
               </p>
-            </div>
+            </SpotlightCard>
 
-            <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5">
+            <SpotlightCard className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-slate-400">Pages &amp; Requests Checked</p>
+                <p className="text-xs text-[#94A3B8]">Pages &amp; Requests Checked</p>
                 {dataMode === 'demo' && <DemoDataBadge />}
               </div>
-              <p className="mt-2 font-mono text-2xl font-bold text-slate-100 tabular-nums">
+              <p className="mt-2 font-mono text-2xl font-bold text-[#F8FAFC] tabular-nums">
                 {summary.pagesChecked} pages
               </p>
-              <p className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
+              <p className="mt-1 font-mono text-xs text-[#94A3B8] tabular-nums">
                 {summary.requestsChecked} network requests inspected
               </p>
-            </div>
+            </SpotlightCard>
 
-            <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5">
+            <SpotlightCard className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-slate-400">Scan Duration</p>
+                <p className="text-xs text-[#94A3B8]">Scan Duration</p>
                 {dataMode === 'demo' && <DemoDataBadge />}
               </div>
-              <p className="mt-2 font-mono text-2xl font-bold text-slate-100 tabular-nums">
+              <p className="mt-2 font-mono text-2xl font-bold text-[#F8FAFC] tabular-nums">
                 {formatDurationMs(summary.durationMs)}
               </p>
-              <p className="mt-1 text-xs text-slate-500 capitalize">
+              <p className="mt-1 text-xs text-[#94A3B8] capitalize">
                 {scan.scanKind.replace('_', ' ')} scan
               </p>
-            </div>
+            </SpotlightCard>
 
-            <div className="sm:col-span-2 rounded-xl border border-[#1F2735] bg-[#0D1017] p-4 flex items-start gap-3 text-xs text-slate-400">
+            <div className="sm:col-span-2 rounded-xl border border-white/[0.08] bg-[#0D0F16] p-4 flex items-start gap-3 text-xs text-[#94A3B8]">
               <Shield className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
               <p className="leading-relaxed">
-                <strong className="text-slate-200 font-medium">Inspection boundary:</strong>{' '}
+                <strong className="text-[#F8FAFC] font-medium">Inspection boundary:</strong>{' '}
                 Findings reflect externally observable pages, links, browser errors, HTTP
                 responses, load timings, and configured same-origin assertions. SilentGuard does
                 not modify customer source code.
@@ -287,9 +288,9 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-[#1F2735] bg-[#11151D] p-5 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-xl sg-obsidian-card p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="font-display text-sm font-semibold text-white">
+              <h2 className="font-display text-sm font-semibold text-[#F8FAFC]">
                 Findings by Severity
               </h2>
               {dataMode === 'demo' && <DemoDataBadge />}
@@ -297,7 +298,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                  <CartesianGrid stroke="#1F2735" strokeDasharray="3 3" vertical={false} />
+                  <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="name"
                     stroke="#94A3B8"
@@ -307,7 +308,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                   />
                   <YAxis
                     allowDecimals={false}
-                    stroke="#64748B"
+                    stroke="#94A3B8"
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
@@ -315,11 +316,11 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                   <Tooltip
                     cursor={{ fill: 'rgba(255,255,255,0.03)' }}
                     contentStyle={{
-                      backgroundColor: '#0E1118',
-                      border: '1px solid #2D3748',
+                      backgroundColor: '#11131A',
+                      border: '1px solid rgba(255,255,255,0.12)',
                       borderRadius: '8px',
                       fontSize: '12px',
-                      color: '#E6EAF2',
+                      color: '#F8FAFC',
                     }}
                   />
                   <Bar
@@ -344,7 +345,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
             <div
               role="tablist"
               aria-label="Filter findings by severity"
-              className="flex flex-wrap items-center gap-1 rounded-lg border border-[#1F2735] bg-[#11151D] p-1"
+              className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-[#11131A] p-1"
             >
               {SEVERITY_TABS.map((tab) => {
                 const count = tab.id === 'all' ? issues.length : counts[tab.id];
@@ -356,10 +357,10 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSeverityFilter(tab.id)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    className={`sg-press rounded-md px-3 py-2 text-xs font-medium whitespace-nowrap ${
                       active
-                        ? 'bg-blue-600 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-blue-600 text-[#F8FAFC]'
+                        : 'text-[#94A3B8] hover:bg-[#171A24] hover:text-[#F8FAFC]'
                     }`}
                   >
                     {tab.label}{' '}
@@ -369,12 +370,12 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 aria-label="Filter by issue status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as IssueStatus | 'all')}
-                className="rounded-md border border-[#2D3748] bg-[#11151D] px-3 py-2 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
+                className="sg-surface-hover rounded-md border border-white/[0.1] bg-[#11131A] px-3 py-2 text-xs text-[#F8FAFC] hover:border-white/[0.18] focus:border-blue-500 focus:outline-none"
               >
                 <option value="all">All Statuses</option>
                 <option value={IssueStatus.New}>New</option>
@@ -386,7 +387,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                 aria-label="Filter by confidence"
                 value={confidenceFilter}
                 onChange={(e) => setConfidenceFilter(e.target.value as IssueConfidence | 'all')}
-                className="rounded-md border border-[#2D3748] bg-[#11151D] px-3 py-2 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
+                className="sg-surface-hover rounded-md border border-white/[0.1] bg-[#11131A] px-3 py-2 text-xs text-[#F8FAFC] hover:border-white/[0.18] focus:border-blue-500 focus:outline-none"
               >
                 <option value="all">All Confidence</option>
                 <option value={IssueConfidence.High}>High Confidence</option>
@@ -396,7 +397,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
 
               <div className="relative w-full sm:w-56">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -405,7 +406,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search URL or issue..."
                   aria-label="Search detected issues"
-                  className="w-full rounded-md border border-[#2D3748] bg-[#0B0D12] pl-9 pr-3 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="sg-surface-hover w-full rounded-md border border-white/[0.1] bg-[#090A0F] pl-9 pr-3 py-2 text-xs text-[#F8FAFC] placeholder:text-slate-500 hover:border-white/[0.18] focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -413,11 +414,11 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
 
           <div className="min-h-[260px]">
             {showInitialLoading || !hasLoadedForScan ? (
-              <div className="min-h-[260px] flex items-center justify-center rounded-xl border border-[#1F2735] bg-[#11151D] p-10 text-center text-sm text-slate-400">
+              <div className="min-h-[260px] flex items-center justify-center rounded-xl sg-obsidian-card p-10 text-center text-sm text-[#94A3B8]">
                 Loading scan issues...
               </div>
             ) : filteredIssues.length === 0 ? (
-              <div className="min-h-[260px] flex flex-col items-center justify-center rounded-xl border border-[#1F2735] bg-[#11151D] p-10 text-center space-y-3">
+              <div className="min-h-[260px] flex flex-col items-center justify-center rounded-xl sg-obsidian-card p-10 text-center space-y-3">
                 <p className="text-sm text-slate-300">
                   {issues.length === 0
                     ? 'No issues were detected in this scan.'
@@ -432,7 +433,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                       setConfidenceFilter('all');
                       setSearchQuery('');
                     }}
-                    className="text-xs font-medium text-blue-400 hover:text-blue-300"
+                    className="sg-press text-xs font-medium text-blue-400 hover:text-blue-300"
                   >
                     Reset filters
                   </button>
@@ -440,21 +441,23 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
               </div>
             ) : (
               <div className="space-y-4">
-                {filteredIssues.map((issue) => {
+                {filteredIssues.map((issue, idx) => {
                   const isExpanded = activeExpandedId === issue.id;
                   return (
-                    <article
+                    <SpotlightCard
                       key={issue.id}
-                      className="rounded-xl border border-[#1F2735] bg-[#11151D] overflow-hidden"
+                      as="article"
+                      style={{ '--sg-index': idx } as React.CSSProperties}
+                      className="sg-list-item-enter"
                     >
                       <button
                         type="button"
                         aria-expanded={isExpanded}
                         onClick={() => setExpandedIssueId(isExpanded ? '' : issue.id)}
-                        className="w-full p-5 sm:p-6 text-left flex items-start justify-between gap-4 hover:bg-[#161B26]/50 transition-colors"
+                        className="sg-press w-full p-6 text-left flex items-start justify-between gap-4 hover:bg-[#171A24]/60"
                       >
-                        <div className="space-y-1.5 min-w-0">
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                        <div className="space-y-2 min-w-0">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#94A3B8]">
                             <SeverityLabel severity={issue.severity} />
                             <span aria-hidden="true">·</span>
                             <ConfidenceLabel confidence={issue.confidence} />
@@ -465,12 +468,12 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                               {issue.pageUrl}
                             </span>
                           </div>
-                          <h3 className="font-display text-base font-semibold text-white leading-snug">
+                          <h3 className="font-display text-base font-semibold text-[#F8FAFC] leading-snug">
                             {issue.title}
                           </h3>
                         </div>
 
-                        <span className="mt-1 text-slate-400 shrink-0" aria-hidden="true">
+                        <span className="mt-1 text-[#94A3B8] shrink-0" aria-hidden="true">
                           {isExpanded ? (
                             <ChevronUp className="h-4 w-4" />
                           ) : (
@@ -480,9 +483,9 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                       </button>
 
                       {isExpanded && (
-                        <div className="border-t border-[#1F2735] p-5 sm:p-6 space-y-6 bg-[#0E121A]">
+                        <div className="sg-panel-enter border-t border-white/[0.08] p-6 space-y-6 bg-[#0D0F16]">
                           <div className="space-y-2">
-                            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-500">
+                            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#94A3B8] tabular-nums">
                               <span>Category: {issue.category}</span>
                               <span>·</span>
                               <span>Observed: {formatTimestamp(issue.observedAt)}</span>
@@ -498,13 +501,13 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                                 <h4 className="text-xs font-semibold text-slate-200 mb-2">
                                   Captured Evidence
                                 </h4>
-                                <ul className="rounded-lg border border-[#1F2735] bg-[#0B0D12] p-4 space-y-3 font-mono text-xs text-slate-300">
-                                  {issue.evidence.map((ev, idx) => (
+                                <ul className="rounded-lg border border-white/[0.08] bg-[#090A0F] p-4 space-y-3 font-mono text-xs text-slate-300">
+                                  {issue.evidence.map((ev, evIdx) => (
                                     <li
-                                      key={`${ev.type}-${ev.timestamp}-${idx}`}
-                                      className="space-y-1 border-b last:border-b-0 border-[#1F2735] pb-2.5 last:pb-0"
+                                      key={`${ev.type}-${ev.timestamp}-${evIdx}`}
+                                      className="space-y-1 border-b last:border-b-0 border-white/[0.06] pb-3 last:pb-0"
                                     >
-                                      <div className="text-[11px] text-slate-500">
+                                      <div className="text-[11px] text-[#94A3B8] tabular-nums">
                                         [{ev.type}] {formatTimestamp(ev.timestamp)}
                                         {ev.httpStatus !== undefined ? ` · HTTP ${ev.httpStatus}` : ''}
                                       </div>
@@ -558,7 +561,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
                           </div>
                         </div>
                       )}
-                    </article>
+                    </SpotlightCard>
                   );
                 })}
               </div>

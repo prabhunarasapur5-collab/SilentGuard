@@ -18,39 +18,41 @@ import {
 
 const SEVERITY_META: Record<
   IssueSeverity,
-  { label: string; textClass: string; Icon: typeof AlertOctagon }
+  { label: string; badgeClass: string; Icon: typeof AlertOctagon }
 > = {
   [IssueSeverity.Critical]: {
     label: 'Critical',
-    textClass: 'text-red-400',
+    badgeClass: 'border-red-500/30 bg-red-950/35 text-red-300',
     Icon: AlertOctagon,
   },
   [IssueSeverity.High]: {
     label: 'High',
-    textClass: 'text-orange-400',
+    badgeClass: 'border-orange-500/30 bg-orange-950/35 text-orange-300',
     Icon: ShieldAlert,
   },
   [IssueSeverity.Medium]: {
     label: 'Medium',
-    textClass: 'text-amber-400',
+    badgeClass: 'border-amber-500/30 bg-amber-950/35 text-amber-300',
     Icon: AlertTriangle,
   },
   [IssueSeverity.Low]: {
     label: 'Low',
-    textClass: 'text-sky-400',
+    badgeClass: 'border-sky-500/30 bg-sky-950/35 text-sky-300',
     Icon: Info,
   },
   [IssueSeverity.Info]: {
     label: 'Info',
-    textClass: 'text-slate-400',
+    badgeClass: 'border-slate-600/40 bg-slate-800/50 text-slate-300',
     Icon: Info,
   },
 };
 
 export function SeverityLabel({ severity }: { severity: IssueSeverity }) {
-  const { label, textClass, Icon } = SEVERITY_META[severity];
+  const { label, badgeClass, Icon } = SEVERITY_META[severity];
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${textClass}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${badgeClass}`}
+    >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </span>

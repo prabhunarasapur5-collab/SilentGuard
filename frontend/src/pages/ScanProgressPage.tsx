@@ -88,11 +88,11 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
       breadcrumbs={['SilentGuard', displayName, 'Scan Inspection']}
       primaryAction={
         isCompleted ? (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => navigate({ page: 'diagnostic-report', scanId: scan.id })}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#2D3748] bg-[#11151D] px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-[#161B26] hover:text-white transition-colors whitespace-nowrap"
+              className="sg-press inline-flex items-center gap-2 rounded-md border border-[#2D3748] bg-[#11151D] px-4 py-2 text-xs font-medium text-slate-200 hover:bg-[#161B26] hover:border-slate-500 hover:text-white whitespace-nowrap"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               Diagnostic Report
@@ -100,7 +100,7 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
             <button
               type="button"
               onClick={() => navigate({ page: 'scan-results', scanId: scan.id })}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors whitespace-nowrap"
+              className="sg-press inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 whitespace-nowrap"
             >
               View Scan Results
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -110,7 +110,7 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
       }
     >
       <div className="max-w-4xl space-y-6">
-        <section className="rounded-xl border border-[#1F2735] bg-[#11151D] p-6 space-y-5">
+        <section className="rounded-xl sg-obsidian-card p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -133,10 +133,10 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
                 </p>
                 {dataMode === 'demo' && <DemoDataBadge />}
               </div>
-              <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
+              <h1 className="mt-1 font-display text-2xl font-bold tracking-[-0.03em] text-[#F8FAFC]">
                 {displayName}
               </h1>
-              <p className="mt-1 font-mono text-xs text-slate-400 break-all">
+              <p className="mt-1 font-mono text-xs text-[#94A3B8] tabular-nums break-all">
                 {scan.targetUrl} · Started {formatTimestamp(scan.startedAt)} · Stage:{' '}
                 <span className="text-slate-200">{scan.progress.stage}</span>
               </p>
@@ -144,11 +144,11 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
             <div className="text-left sm:text-right shrink-0">
               <span
                 data-testid="scan-progress-pct"
-                className="font-mono text-3xl font-bold text-white tabular-nums"
+                className="font-mono text-3xl font-bold text-[#F8FAFC] tabular-nums"
               >
                 {progressPct}%
               </span>
-              <p className="text-xs text-slate-400 font-mono tabular-nums capitalize">
+              <p className="text-xs text-[#94A3B8] font-mono tabular-nums capitalize">
                 Status: {scan.status}
               </p>
             </div>
@@ -160,10 +160,10 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Scan completion percentage"
-            className="h-2 w-full rounded-full bg-[#1A2130] overflow-hidden"
+            className="h-2 w-full rounded-full bg-[#090A0F] border border-white/[0.06] overflow-hidden"
           >
             <div
-              className={`h-full transition-all duration-300 ${
+              className={`h-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isFailed || isCancelled
                   ? 'bg-red-500'
                   : isCompleted
@@ -180,7 +180,7 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
         {(isFailed || isCancelled) && (
           <section
             role="alert"
-            className="rounded-xl border border-red-500/35 bg-red-950/20 p-6 space-y-4"
+            className="sg-panel-enter rounded-xl border border-red-500/35 bg-red-950/20 p-6 space-y-4"
           >
             <div className="flex items-start gap-3">
               <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
@@ -207,14 +207,14 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
                 onClick={() =>
                   navigate({ page: 'project-details', projectId: scan.projectId })
                 }
-                className="rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors"
+                className="sg-press rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
               >
                 Back to Website Details
               </button>
               <button
                 type="button"
                 onClick={() => navigate({ page: 'dashboard' })}
-                className="rounded-md border border-[#2D3748] bg-[#161B26] px-4 py-2 text-xs font-medium text-slate-200 hover:text-white transition-colors"
+                className="sg-press rounded-md border border-[#2D3748] bg-[#161B26] px-4 py-2 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white"
               >
                 Return to Dashboard
               </button>
@@ -224,7 +224,7 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
 
         <section
           aria-label="Inspection stages"
-          className="rounded-xl border border-[#1F2735] bg-[#11151D] divide-y divide-[#1F2735]"
+          className="rounded-xl sg-obsidian-card divide-y divide-white/[0.06]"
         >
           {SCAN_PIPELINE_STAGES.map((stageMeta, idx) => {
             let state: 'completed' | 'running' | 'failed' | 'pending' = 'pending';
@@ -273,7 +273,7 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
             return (
               <div
                 key={stageMeta.id}
-                className={`px-6 py-4 flex items-start justify-between gap-4 transition-colors ${
+                className={`sg-surface-hover px-6 py-4 flex items-start justify-between gap-4 ${
                   state === 'running' ? 'bg-blue-950/15' : ''
                 }`}
               >
@@ -329,7 +329,7 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
               <button
                 type="button"
                 onClick={() => navigate({ page: 'scan-results', scanId: scan.id })}
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 transition-colors whitespace-nowrap"
+                className="sg-press inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 whitespace-nowrap"
               >
                 Open Scan Results
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -337,7 +337,7 @@ export function ScanProgressPage({ scanId }: ScanProgressPageProps) {
               <button
                 type="button"
                 onClick={() => navigate({ page: 'diagnostic-report', scanId: scan.id })}
-                className="rounded-md border border-[#2D3748] bg-[#161B26] px-4 py-2 text-xs font-medium text-slate-200 hover:text-white transition-colors whitespace-nowrap"
+                className="sg-press rounded-md border border-[#2D3748] bg-[#161B26] px-4 py-2 text-xs font-medium text-slate-200 hover:border-slate-500 hover:text-white whitespace-nowrap"
               >
                 Diagnostic Report
               </button>

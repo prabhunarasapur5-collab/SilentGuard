@@ -118,18 +118,18 @@ export function ScanHistoryComparisonPage({
       <div className="space-y-8">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-white">
+            <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#F8FAFC]">
               Scan History &amp; Release Comparison
             </h1>
             {dataMode === 'demo' && <DemoDataBadge />}
           </div>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-[#94A3B8]">
             Compare any two completed scans to see newly detected issues, resolved bugs, persistent
             findings, and page load duration changes.
           </p>
         </div>
 
-        <section className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <section className="rounded-xl sg-obsidian-card p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <label htmlFor="compare-project-select" className="block text-xs font-medium text-slate-300">
               Website
@@ -138,7 +138,7 @@ export function ScanHistoryComparisonPage({
               id="compare-project-select"
               value={effectiveProjectId}
               onChange={(e) => handleProjectChange(e.target.value)}
-              className="w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+              className="sg-surface-hover w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3 py-2 text-xs text-white hover:border-slate-500 focus:border-blue-500 focus:outline-none"
             >
               {projects.length === 0 ? (
                 <option value="">No websites available</option>
@@ -161,7 +161,7 @@ export function ScanHistoryComparisonPage({
               value={effectiveBaseline?.id ?? ''}
               onChange={(e) => setBaselineScanId(e.target.value)}
               disabled={completedScans.length < 2}
-              className="w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3 py-2 font-mono text-xs text-white focus:border-blue-500 focus:outline-none disabled:opacity-50"
+              className="sg-surface-hover w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3 py-2 font-mono text-xs text-white tabular-nums hover:border-slate-500 focus:border-blue-500 focus:outline-none disabled:opacity-50"
             >
               {completedScans.map((scan) => (
                 <option key={scan.id} value={scan.id}>
@@ -180,7 +180,7 @@ export function ScanHistoryComparisonPage({
               value={effectiveTarget?.id ?? ''}
               onChange={(e) => setTargetScanId(e.target.value)}
               disabled={completedScans.length < 2}
-              className="w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3 py-2 font-mono text-xs text-white focus:border-blue-500 focus:outline-none disabled:opacity-50"
+              className="sg-surface-hover w-full rounded-md border border-[#2D3748] bg-[#0B0D12] px-3 py-2 font-mono text-xs text-white tabular-nums hover:border-slate-500 focus:border-blue-500 focus:outline-none disabled:opacity-50"
             >
               {completedScans.map((scan) => (
                 <option key={scan.id} value={scan.id}>
@@ -208,8 +208,8 @@ export function ScanHistoryComparisonPage({
           </section>
         ) : (
           <div className="space-y-8">
-            <section className="rounded-xl border border-[#1F2735] bg-[#11151D] p-6">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#1F2735]">
+            <section className="rounded-xl sg-obsidian-card p-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
                 <div>
                   <div className="flex items-center gap-2">
                     <p className={`text-sm font-semibold ${VERDICT_META[verdict].textClass}`}>
@@ -373,24 +373,24 @@ export function ScanHistoryComparisonPage({
             </section>
 
             <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#1F2735] pb-3">
-                  <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-red-300">
+              <div className="rounded-xl sg-obsidian-card p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                  <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-red-300 tabular-nums">
                     <PlusCircle className="h-4 w-4 text-red-400" aria-hidden="true" />
                     Newly Detected ({comparison.newIssues.length})
                   </h3>
                 </div>
                 {comparison.newIssues.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-4">
+                  <p className="text-xs text-[#94A3B8] py-4">
                     No new issues introduced in the current scan.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[#1F2735]">
+                  <ul className="divide-y divide-white/[0.06]">
                     {comparison.newIssues.map((issue) => (
                       <li key={issue.id} className="py-3 first:pt-0 space-y-1.5">
                         <SeverityLabel severity={issue.severity} />
-                        <p className="text-xs font-medium text-white leading-snug">{issue.title}</p>
-                        <p className="font-mono text-[11px] text-slate-500 truncate">
+                        <p className="text-xs font-medium text-[#F8FAFC] leading-snug">{issue.title}</p>
+                        <p className="font-mono text-[11px] text-[#94A3B8] truncate">
                           {issue.pageUrl}
                         </p>
                       </li>
@@ -399,26 +399,26 @@ export function ScanHistoryComparisonPage({
                 )}
               </div>
 
-              <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#1F2735] pb-3">
-                  <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-emerald-300">
+              <div className="rounded-xl sg-obsidian-card p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                  <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-emerald-300 tabular-nums">
                     <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                     Resolved ({comparison.resolvedIssues.length})
                   </h3>
                 </div>
                 {comparison.resolvedIssues.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-4">
+                  <p className="text-xs text-[#94A3B8] py-4">
                     No previously open issues were resolved between these scans.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[#1F2735]">
+                  <ul className="divide-y divide-white/[0.06]">
                     {comparison.resolvedIssues.map((issue) => (
                       <li key={issue.id} className="py-3 first:pt-0 space-y-1.5">
                         <SeverityLabel severity={issue.severity} />
                         <p className="text-xs font-medium text-slate-200 leading-snug">
                           {issue.title}
                         </p>
-                        <p className="font-mono text-[11px] text-slate-500 truncate">
+                        <p className="font-mono text-[11px] text-[#94A3B8] truncate">
                           {issue.pageUrl}
                         </p>
                       </li>
@@ -427,26 +427,26 @@ export function ScanHistoryComparisonPage({
                 )}
               </div>
 
-              <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#1F2735] pb-3">
-                  <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-200">
-                    <Minus className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <div className="rounded-xl sg-obsidian-card p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                  <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-200 tabular-nums">
+                    <Minus className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
                     Persistent ({comparison.persistentIssues.length})
                   </h3>
                 </div>
                 {comparison.persistentIssues.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-4">
+                  <p className="text-xs text-[#94A3B8] py-4">
                     No recurring issues carried over between scans.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[#1F2735]">
+                  <ul className="divide-y divide-white/[0.06]">
                     {comparison.persistentIssues.map((issue) => (
                       <li key={issue.id} className="py-3 first:pt-0 space-y-1.5">
                         <SeverityLabel severity={issue.severity} />
                         <p className="text-xs font-medium text-slate-200 leading-snug">
                           {issue.title}
                         </p>
-                        <p className="font-mono text-[11px] text-slate-500 truncate">
+                        <p className="font-mono text-[11px] text-[#94A3B8] truncate">
                           {issue.pageUrl}
                         </p>
                       </li>
@@ -457,17 +457,17 @@ export function ScanHistoryComparisonPage({
             </section>
 
             {comparison.unknownIssues.length > 0 && (
-              <section className="rounded-xl border border-[#1F2735] bg-[#11151D] p-5 space-y-3">
-                <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-amber-300">
+              <section className="rounded-xl sg-obsidian-card p-5 space-y-3">
+                <h3 className="inline-flex items-center gap-2 font-display text-sm font-semibold text-amber-300 tabular-nums">
                   <HelpCircle className="h-4 w-4 text-amber-400" aria-hidden="true" />
                   Unknown / Unevaluated Comparison Status ({comparison.unknownIssues.length})
                 </h3>
-                <ul className="divide-y divide-[#1F2735]">
+                <ul className="divide-y divide-white/[0.06]">
                   {comparison.unknownIssues.map((issue) => (
                     <li key={issue.id} className="py-3 first:pt-0 space-y-1">
                       <SeverityLabel severity={issue.severity} />
                       <p className="text-xs font-medium text-slate-200">{issue.title}</p>
-                      <p className="font-mono text-[11px] text-slate-500">{issue.pageUrl}</p>
+                      <p className="font-mono text-[11px] text-[#94A3B8]">{issue.pageUrl}</p>
                     </li>
                   ))}
                 </ul>
@@ -476,20 +476,20 @@ export function ScanHistoryComparisonPage({
           </div>
         )}
 
-        <section className="rounded-xl border border-[#1F2735] bg-[#11151D] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#1F2735]">
-            <h2 className="font-display text-base font-semibold text-white">
+        <section className="rounded-xl sg-obsidian-card overflow-hidden">
+          <div className="px-6 py-4 border-b border-white/[0.08]">
+            <h2 className="font-display text-base font-semibold text-[#F8FAFC] tabular-nums">
               Recorded Completed Scans ({completedScans.length})
             </h2>
           </div>
           {completedScans.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-400">
+            <div className="p-8 text-center text-sm text-[#94A3B8]">
               No completed scans recorded for this website.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#1F2735] text-xs text-slate-400">
+                <thead className="border-b border-white/[0.08] text-xs text-[#94A3B8]">
                   <tr>
                     <th className="py-3 pl-6 pr-4 font-medium">Scan ID</th>
                     <th className="py-3 px-4 font-medium">Timestamp</th>
@@ -499,35 +499,35 @@ export function ScanHistoryComparisonPage({
                     <th className="py-3 pl-4 pr-6 font-medium text-right">Inspect</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1F2735]">
+                <tbody className="divide-y divide-white/[0.06]">
                   {completedScans.map((scan) => {
                     const summary = scan.summary;
                     return (
-                      <tr key={scan.id} className="hover:bg-[#161B26]/50 transition-colors">
-                        <td className="py-3.5 pl-6 pr-4 font-mono text-xs text-white">
+                      <tr key={scan.id} className="sg-surface-hover hover:bg-[#171A24]">
+                        <td className="py-4 pl-6 pr-4 font-mono text-xs text-white tabular-nums">
                           {scan.id}
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-slate-400 tabular-nums whitespace-nowrap">
+                        <td className="py-4 px-4 font-mono text-xs text-slate-400 tabular-nums whitespace-nowrap">
                           {formatTimestamp(scan.startedAt)}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-xs text-white tabular-nums">
+                        <td className="py-4 px-4 text-right font-mono text-xs text-white tabular-nums">
                           {summary
                             ? summary.healthScore !== null
                               ? `${summary.healthScore}%`
                               : `${summary.critical}C / ${summary.high}H / ${summary.medium}M / ${summary.low}L`
                             : '—'}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-xs text-slate-300 tabular-nums">
+                        <td className="py-4 px-4 text-right font-mono text-xs text-slate-300 tabular-nums">
                           {formatDurationMs(summary?.durationMs)}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-xs text-slate-300 tabular-nums">
+                        <td className="py-4 px-4 text-right font-mono text-xs text-slate-300 tabular-nums">
                           {getScanTotalIssues(summary)}
                         </td>
-                        <td className="py-3.5 pl-4 pr-6 text-right whitespace-nowrap space-x-3">
+                        <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap space-x-3">
                           <button
                             type="button"
                             onClick={() => navigate({ page: 'scan-results', scanId: scan.id })}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
+                            className="sg-press inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
                           >
                             Results
                             <ArrowRight className="h-3 w-3" aria-hidden="true" />
