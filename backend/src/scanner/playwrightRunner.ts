@@ -208,7 +208,10 @@ export async function runPlaywrightScan(
 
   let browser: Browser;
   try {
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    });
   } catch (err) {
     throw new ScannerInfrastructureError(
       'SCANNER_LAUNCH_FAILED',
