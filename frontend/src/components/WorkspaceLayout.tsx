@@ -129,8 +129,6 @@ export function WorkspaceLayout({
         ? 'text-red-400'
         : 'text-emerald-400';
 
-  const activeNavIndex = navItems.findIndex((item) => item.active);
-
   const renderSidebarContent = () => (
     <div className="flex h-full flex-col justify-between bg-[#0D0F16] border-r border-white/[0.08]">
       <div className="flex flex-col overflow-y-auto">
@@ -158,45 +156,32 @@ export function WorkspaceLayout({
           </button>
         </div>
 
-        <nav aria-label="Workspace navigation" className="px-3 py-4">
-          <div className="relative flex flex-col gap-1">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-9 rounded-md border border-white/[0.1] bg-[#171A24] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-[transform,opacity] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{
-                opacity: activeNavIndex >= 0 ? 1 : 0,
-                transform: `translateY(${Math.max(0, activeNavIndex) * 40}px)`,
-              }}
-            >
-              <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-blue-500" />
-            </div>
-
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  disabled={item.disabled}
-                  title={item.title}
-                  onClick={item.onClick}
-                  className={`sg-press relative z-10 flex h-9 w-full items-center gap-3 rounded-md border px-3 text-sm font-medium whitespace-nowrap ${
-                    item.disabled
-                      ? 'border-transparent text-slate-600 cursor-not-allowed'
-                      : item.active
-                        ? 'border-transparent text-[#F8FAFC]'
-                        : 'border-transparent text-[#94A3B8] hover:border-white/[0.06] hover:bg-[#171A24]/60 hover:text-[#F8FAFC]'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${item.active ? 'text-blue-400' : ''}`}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
+        <nav aria-label="Workspace navigation" className="px-3 py-4 flex flex-col gap-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                disabled={item.disabled}
+                title={item.title}
+                onClick={item.onClick}
+                className={`relative flex w-full items-center gap-3 rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:transform-none ${
+                  item.disabled
+                    ? 'border-transparent text-slate-600 cursor-not-allowed active:scale-100'
+                    : item.active
+                      ? 'border-white/[0.1] bg-[#171A24] text-[#F8FAFC] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] before:content-[""] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-blue-500'
+                      : 'border-transparent text-[#94A3B8] hover:border-white/[0.08] hover:bg-[#171A24]/70 hover:text-[#F8FAFC]'
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${item.active ? 'text-blue-400' : ''}`}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         <div className="mt-2 px-5 pt-4 border-t border-white/[0.08]">
