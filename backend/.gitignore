@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite database and runtime data
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs and coverage
+logs/
+*.log
+coverage/
