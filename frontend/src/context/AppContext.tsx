@@ -1,4 +1,13 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   DataMode,
   DetectedIssue,
@@ -114,10 +123,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const activeTimersRef = useRef<number[]>([]);
   const mountedLiveFetchRef = useRef(false);
+  const scansRef = useRef<Scan[]>(scans);
+  const checksByProjectRef = useRef<Record<string, ProjectCheck[]>>(checksByProject);
+  const issuesByScanRef = useRef<Record<string, DetectedIssue[]>>(issuesByScan);
+
+  useLayoutEffect(() => {
+    scansRef.current = scans;
+  }, [scans]);
+
+  useLayoutEffect(() => {
+    checksByProjectRef.current = checksByProject;
+  }, [checksByProject]);
+
+  useLayoutEffect(() => {
+    issuesByScanRef.current = issuesByScan;
+  }, [issuesByScan]);
 
   const clearTimers = useCallback(() => {
     activeTimersRef.current.forEach((id) => window.clearTimeout(id));
     activeTimersRef.current = [];
+  }, []);
+
+  const clearConnectionError = useCallback(() => {
+    setConnectionError((prev) => (prev === null ? prev : null));
   }, []);
 
   useEffect(() => {
@@ -249,7 +277,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const loadProjectChecks = useCallback(
     async (projectId: string): Promise<ProjectCheck[]> => {
       if (dataMode === 'demo') {
-        return checksByProject[projectId] ?? [];
+        return checksByProjectRef.current[projectId] ?? [];
       }
       try {
         const items = await silentGuardApi.listProjectChecks(projectId);
@@ -261,10 +289,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ? err.message
             : 'Unable to load configured checks from backend.';
         setConnectionError(msg);
-        return checksByProject[projectId] ?? [];
+        return checksByProjectRef.current[projectId] ?? [];
       }
     },
-    [checksByProject, dataMode]
+    [dataMode]
   );
 
   const saveProjectChecks = useCallback(
@@ -315,7 +343,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const refreshScanById = useCallback(
     async (scanId: string): Promise<Scan | null> => {
       if (dataMode === 'demo') {
-        return scans.find((s) => s.id === scanId) ?? null;
+        return scansRef.current.find((s) => s.id === scanId) ?? null;
       }
 
       try {
@@ -373,7 +401,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
     },
-    [dataMode, scans]
+    [dataMode]
   );
 
   const startScanForProject = useCallback(
@@ -412,10 +440,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      const existingProjectScans = scans.filter((s) => s.projectId === project.id);
+      const existingProjectScans = scansRef.current.filter((s) => s.projectId === project.id);
       const scanKind = existingProjectScans.length === 0 ? ScanKind.Baseline : ScanKind.FollowUp;
       const scanId = `scan-demo-${Date.now()}`;
-      const projectChecks = checksByProject[project.id] ?? [];
+      const projectChecks = checksByProjectRef.current[project.id] ?? [];
       const demoOutcome = demoProvider.createDemoCompletedScan(
         project,
         scanId,
@@ -512,17 +540,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       return initialScan;
     },
-    [checksByProject, clearTimers, dataMode, navigate, scans]
+    [clearTimers, dataMode, navigate]
   );
 
   const loadScanIssues = useCallback(
     async (scanId: string): Promise<DetectedIssue[]> => {
       if (dataMode === 'demo') {
-        return issuesByScan[scanId] ?? [];
+        return issuesByScanRef.current[scanId] ?? [];
       }
 
       try {
-        setConnectionError(null);
+        setConnectionError((prev) => (prev === null ? prev : null));
         const { items } = await silentGuardApi.listScanIssues(scanId, {
           limit: 50,
           offset: 0,
@@ -535,20 +563,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ? err.message
             : 'Unable to retrieve scan issues from backend.';
         setConnectionError(msg);
-        return issuesByScan[scanId] ?? [];
+        return issuesByScanRef.current[scanId] ?? [];
       }
     },
-    [dataMode, issuesByScan]
+    [dataMode]
   );
 
   const loadDiagnosticReport = useCallback(
     async (scanId: string): Promise<DiagnosticReportLoadResult> => {
       if (dataMode === 'demo') {
-        const scan = scans.find((s) => s.id === scanId);
+        const scan = scansRef.current.find((s) => s.id === scanId);
         if (!scan) {
           return { report: null, notReady: false, error: `Demo scan ${scanId} was not found.` };
         }
-        const issues = issuesByScan[scanId] ?? [];
+        const issues = issuesByScanRef.current[scanId] ?? [];
         return {
           report: demoProvider.buildDiagnosticReport(scan, issues),
           notReady: false,
@@ -557,7 +585,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        setConnectionError(null);
+        setConnectionError((prev) => (prev === null ? prev : null));
         const report = await silentGuardApi.getDiagnosticReport(scanId);
         return { report, notReady: false, error: null };
       } catch (err) {
@@ -580,25 +608,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { report: null, notReady: false, error: msg };
       }
     },
-    [dataMode, issuesByScan, scans]
+    [dataMode]
   );
 
   const loadScanComparison = useCallback(
     async (currentScanId: string, baselineScanId: string): Promise<ScanComparison | null> => {
       if (dataMode === 'demo') {
-        const baselineScan = scans.find((s) => s.id === baselineScanId);
-        const currentScan = scans.find((s) => s.id === currentScanId);
+        const baselineScan = scansRef.current.find((s) => s.id === baselineScanId);
+        const currentScan = scansRef.current.find((s) => s.id === currentScanId);
         if (!baselineScan || !currentScan) return null;
         return compareDemoScans(
           baselineScan,
           currentScan,
-          issuesByScan[baselineScanId] ?? [],
-          issuesByScan[currentScanId] ?? []
+          issuesByScanRef.current[baselineScanId] ?? [],
+          issuesByScanRef.current[currentScanId] ?? []
         );
       }
 
       try {
-        setConnectionError(null);
+        setConnectionError((prev) => (prev === null ? prev : null));
         return await silentGuardApi.compareScans(currentScanId, baselineScanId);
       } catch (err) {
         const msg =
@@ -609,7 +637,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
     },
-    [dataMode, issuesByScan, scans]
+    [dataMode]
   );
 
   const getProjectById = useCallback(
@@ -630,35 +658,70 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [scans]
   );
 
+  const refreshWorkspace = useCallback(
+    () => refreshWorkspaceData(),
+    [refreshWorkspaceData]
+  );
+
+  const apiBaseUrl = getApiBaseUrl();
+
+  const contextValue = useMemo<AppContextValue>(
+    () => ({
+      route,
+      navigate,
+      dataMode,
+      setDataMode,
+      projects,
+      scans,
+      checksByProject,
+      issuesByScan,
+      loadingData,
+      connectionError,
+      clearConnectionError,
+      refreshWorkspaceData: refreshWorkspace,
+      registerProject,
+      loadProjectChecks,
+      saveProjectChecks,
+      startScanForProject,
+      refreshScanById,
+      loadScanIssues,
+      loadDiagnosticReport,
+      loadScanComparison,
+      getProjectById,
+      getScanById,
+      getScansForProject,
+      apiBaseUrl,
+    }),
+    [
+      apiBaseUrl,
+      checksByProject,
+      clearConnectionError,
+      connectionError,
+      dataMode,
+      getProjectById,
+      getScanById,
+      getScansForProject,
+      issuesByScan,
+      loadDiagnosticReport,
+      loadProjectChecks,
+      loadScanComparison,
+      loadScanIssues,
+      loadingData,
+      navigate,
+      projects,
+      refreshScanById,
+      refreshWorkspace,
+      registerProject,
+      route,
+      saveProjectChecks,
+      scans,
+      setDataMode,
+      startScanForProject,
+    ]
+  );
+
   return (
-    <AppContext.Provider
-      value={{
-        route,
-        navigate,
-        dataMode,
-        setDataMode,
-        projects,
-        scans,
-        checksByProject,
-        issuesByScan,
-        loadingData,
-        connectionError,
-        clearConnectionError: () => setConnectionError(null),
-        refreshWorkspaceData: () => refreshWorkspaceData(),
-        registerProject,
-        loadProjectChecks,
-        saveProjectChecks,
-        startScanForProject,
-        refreshScanById,
-        loadScanIssues,
-        loadDiagnosticReport,
-        loadScanComparison,
-        getProjectById,
-        getScanById,
-        getScansForProject,
-        apiBaseUrl: getApiBaseUrl(),
-      }}
-    >
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );

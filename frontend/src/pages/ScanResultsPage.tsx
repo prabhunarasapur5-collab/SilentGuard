@@ -60,17 +60,39 @@ const SEVERITY_COLORS: Record<IssueSeverity, string> = {
 };
 
 export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
-  const { dataMode, getScanById, getProjectById, loadScanIssues, navigate } = useApp();
+  const {
+    dataMode,
+    getScanById,
+    getProjectById,
+    issuesByScan,
+    loadScanIssues,
+    navigate,
+  } = useApp();
   const scan = getScanById(scanId);
   const project = scan ? getProjectById(scan.projectId) : undefined;
 
-  const [issues, setIssues] = useState<DetectedIssue[]>([]);
-  const [loadingIssues, setLoadingIssues] = useState(true);
+  const cachedIssues = issuesByScan[scanId];
+  const [issuesState, setIssuesState] = useState<{
+    scanId: string;
+    items: DetectedIssue[];
+  } | null>(() => (cachedIssues ? { scanId, items: cachedIssues } : null));
+  const [loadingIssues, setLoadingIssues] = useState(cachedIssues === undefined);
   const [severityFilter, setSeverityFilter] = useState<IssueSeverity | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<IssueStatus | 'all'>('all');
   const [confidenceFilter, setConfidenceFilter] = useState<IssueConfidence | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedIssueId, setExpandedIssueId] = useState<string | null>(null);
+
+  const issues = useMemo(
+    () =>
+      issuesState?.scanId === scanId
+        ? issuesState.items
+        : (cachedIssues ?? []),
+    [cachedIssues, issuesState, scanId]
+  );
+  const hasLoadedForScan =
+    issuesState?.scanId === scanId || cachedIssues !== undefined;
+  const showInitialLoading = !hasLoadedForScan && loadingIssues;
 
   useEffect(() => {
     setExpandedIssueId(null);
@@ -78,7 +100,7 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
     setLoadingIssues(true);
     void loadScanIssues(scanId).then((loaded) => {
       if (!cancelled) {
-        setIssues(loaded);
+        setIssuesState({ scanId, items: loaded });
         setLoadingIssues(false);
       }
     });
@@ -389,157 +411,159 @@ export function ScanResultsPage({ scanId }: ScanResultsPageProps) {
             </div>
           </div>
 
-          {loadingIssues ? (
-            <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-10 text-center text-sm text-slate-400">
-              Loading scan issues...
-            </div>
-          ) : filteredIssues.length === 0 ? (
-            <div className="rounded-xl border border-[#1F2735] bg-[#11151D] p-10 text-center space-y-3">
-              <p className="text-sm text-slate-300">
-                {issues.length === 0
-                  ? 'No issues were detected in this scan.'
-                  : 'No findings match the current filter criteria.'}
-              </p>
-              {issues.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSeverityFilter('all');
-                    setStatusFilter('all');
-                    setConfidenceFilter('all');
-                    setSearchQuery('');
-                  }}
-                  className="text-xs font-medium text-blue-400 hover:text-blue-300"
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredIssues.map((issue) => {
-                const isExpanded = activeExpandedId === issue.id;
-                return (
-                  <article
-                    key={issue.id}
-                    className="rounded-xl border border-[#1F2735] bg-[#11151D] overflow-hidden"
+          <div className="min-h-[260px]">
+            {showInitialLoading || !hasLoadedForScan ? (
+              <div className="min-h-[260px] flex items-center justify-center rounded-xl border border-[#1F2735] bg-[#11151D] p-10 text-center text-sm text-slate-400">
+                Loading scan issues...
+              </div>
+            ) : filteredIssues.length === 0 ? (
+              <div className="min-h-[260px] flex flex-col items-center justify-center rounded-xl border border-[#1F2735] bg-[#11151D] p-10 text-center space-y-3">
+                <p className="text-sm text-slate-300">
+                  {issues.length === 0
+                    ? 'No issues were detected in this scan.'
+                    : 'No findings match the current filter criteria.'}
+                </p>
+                {issues.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSeverityFilter('all');
+                      setStatusFilter('all');
+                      setConfidenceFilter('all');
+                      setSearchQuery('');
+                    }}
+                    className="text-xs font-medium text-blue-400 hover:text-blue-300"
                   >
-                    <button
-                      type="button"
-                      aria-expanded={isExpanded}
-                      onClick={() => setExpandedIssueId(isExpanded ? '' : issue.id)}
-                      className="w-full p-5 sm:p-6 text-left flex items-start justify-between gap-4 hover:bg-[#161B26]/50 transition-colors"
+                    Reset filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredIssues.map((issue) => {
+                  const isExpanded = activeExpandedId === issue.id;
+                  return (
+                    <article
+                      key={issue.id}
+                      className="rounded-xl border border-[#1F2735] bg-[#11151D] overflow-hidden"
                     >
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                          <SeverityLabel severity={issue.severity} />
-                          <span aria-hidden="true">·</span>
-                          <ConfidenceLabel confidence={issue.confidence} />
-                          <span aria-hidden="true">·</span>
-                          <IssueStatusLabel status={issue.status} />
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono text-slate-300 truncate max-w-md">
-                            {issue.pageUrl}
-                          </span>
-                        </div>
-                        <h3 className="font-display text-base font-semibold text-white leading-snug">
-                          {issue.title}
-                        </h3>
-                      </div>
-
-                      <span className="mt-1 text-slate-400 shrink-0" aria-hidden="true">
-                        {isExpanded ? (
-                          <ChevronUp className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" />
-                        )}
-                      </span>
-                    </button>
-
-                    {isExpanded && (
-                      <div className="border-t border-[#1F2735] p-5 sm:p-6 space-y-6 bg-[#0E121A]">
-                        <div className="space-y-2">
-                          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-500">
-                            <span>Category: {issue.category}</span>
-                            <span>·</span>
-                            <span>Observed: {formatTimestamp(issue.observedAt)}</span>
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedIssueId(isExpanded ? '' : issue.id)}
+                        className="w-full p-5 sm:p-6 text-left flex items-start justify-between gap-4 hover:bg-[#161B26]/50 transition-colors"
+                      >
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                            <SeverityLabel severity={issue.severity} />
+                            <span aria-hidden="true">·</span>
+                            <ConfidenceLabel confidence={issue.confidence} />
+                            <span aria-hidden="true">·</span>
+                            <IssueStatusLabel status={issue.status} />
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono text-slate-300 truncate max-w-md">
+                              {issue.pageUrl}
+                            </span>
                           </div>
-                          <p className="text-sm leading-relaxed text-slate-300">
-                            {issue.description}
-                          </p>
+                          <h3 className="font-display text-base font-semibold text-white leading-snug">
+                            {issue.title}
+                          </h3>
                         </div>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                          <div className="lg:col-span-6 space-y-4">
-                            <div>
-                              <h4 className="text-xs font-semibold text-slate-200 mb-2">
-                                Captured Evidence
-                              </h4>
-                              <ul className="rounded-lg border border-[#1F2735] bg-[#0B0D12] p-4 space-y-3 font-mono text-xs text-slate-300">
-                                {issue.evidence.map((ev, idx) => (
-                                  <li
-                                    key={`${ev.type}-${ev.timestamp}-${idx}`}
-                                    className="space-y-1 border-b last:border-b-0 border-[#1F2735] pb-2.5 last:pb-0"
-                                  >
-                                    <div className="text-[11px] text-slate-500">
-                                      [{ev.type}] {formatTimestamp(ev.timestamp)}
-                                      {ev.httpStatus !== undefined ? ` · HTTP ${ev.httpStatus}` : ''}
-                                    </div>
-                                    <div className="leading-relaxed text-slate-200">{ev.message}</div>
-                                    {ev.selector && (
-                                      <div className="text-[11px] text-slate-400">
-                                        selector: {ev.selector}
-                                      </div>
-                                    )}
-                                    {(ev.expected || ev.observed) && (
-                                      <div className="text-[11px] flex flex-wrap gap-3 pt-0.5">
-                                        {ev.expected && (
-                                          <span className="text-emerald-400">
-                                            expected: {ev.expected}
-                                          </span>
-                                        )}
-                                        {ev.observed && (
-                                          <span className="text-red-400">
-                                            observed: {ev.observed}
-                                          </span>
-                                        )}
-                                      </div>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
+                        <span className="mt-1 text-slate-400 shrink-0" aria-hidden="true">
+                          {isExpanded ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="border-t border-[#1F2735] p-5 sm:p-6 space-y-6 bg-[#0E121A]">
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-500">
+                              <span>Category: {issue.category}</span>
+                              <span>·</span>
+                              <span>Observed: {formatTimestamp(issue.observedAt)}</span>
                             </div>
+                            <p className="text-sm leading-relaxed text-slate-300">
+                              {issue.description}
+                            </p>
                           </div>
 
-                          <div className="lg:col-span-6 space-y-4">
-                            {issue.diagnostic && (
-                              <div className="rounded-lg border border-blue-500/25 bg-blue-950/15 p-4 space-y-1.5">
-                                <h4 className="text-xs font-semibold text-blue-300">
-                                  Diagnostic Explanation
+                          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div className="lg:col-span-6 space-y-4">
+                              <div>
+                                <h4 className="text-xs font-semibold text-slate-200 mb-2">
+                                  Captured Evidence
                                 </h4>
-                                <p className="text-sm leading-relaxed text-slate-200">
-                                  {issue.diagnostic}
+                                <ul className="rounded-lg border border-[#1F2735] bg-[#0B0D12] p-4 space-y-3 font-mono text-xs text-slate-300">
+                                  {issue.evidence.map((ev, idx) => (
+                                    <li
+                                      key={`${ev.type}-${ev.timestamp}-${idx}`}
+                                      className="space-y-1 border-b last:border-b-0 border-[#1F2735] pb-2.5 last:pb-0"
+                                    >
+                                      <div className="text-[11px] text-slate-500">
+                                        [{ev.type}] {formatTimestamp(ev.timestamp)}
+                                        {ev.httpStatus !== undefined ? ` · HTTP ${ev.httpStatus}` : ''}
+                                      </div>
+                                      <div className="leading-relaxed text-slate-200">{ev.message}</div>
+                                      {ev.selector && (
+                                        <div className="text-[11px] text-slate-400">
+                                          selector: {ev.selector}
+                                        </div>
+                                      )}
+                                      {(ev.expected || ev.observed) && (
+                                        <div className="text-[11px] flex flex-wrap gap-3 pt-0.5">
+                                          {ev.expected && (
+                                            <span className="text-emerald-400">
+                                              expected: {ev.expected}
+                                            </span>
+                                          )}
+                                          {ev.observed && (
+                                            <span className="text-red-400">
+                                              observed: {ev.observed}
+                                            </span>
+                                          )}
+                                        </div>
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+
+                            <div className="lg:col-span-6 space-y-4">
+                              {issue.diagnostic && (
+                                <div className="rounded-lg border border-blue-500/25 bg-blue-950/15 p-4 space-y-1.5">
+                                  <h4 className="text-xs font-semibold text-blue-300">
+                                    Diagnostic Explanation
+                                  </h4>
+                                  <p className="text-sm leading-relaxed text-slate-200">
+                                    {issue.diagnostic}
+                                  </p>
+                                </div>
+                              )}
+
+                              <div>
+                                <h4 className="text-xs font-semibold text-slate-200 mb-2">
+                                  Suggested Investigation
+                                </h4>
+                                <p className="text-sm leading-relaxed text-slate-300">
+                                  {issue.suggestedInvestigation}
                                 </p>
                               </div>
-                            )}
-
-                            <div>
-                              <h4 className="text-xs font-semibold text-slate-200 mb-2">
-                                Suggested Investigation
-                              </h4>
-                              <p className="text-sm leading-relaxed text-slate-300">
-                                {issue.suggestedInvestigation}
-                              </p>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </WorkspaceLayout>
