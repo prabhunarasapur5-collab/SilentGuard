@@ -1,0 +1,5 @@
+{
+  "name": "SilentGuard",
+  "description": "AI-Powered Application Reliability and Silent Failure Detection Platform for developers monitoring deployed web applications.",
+  "requestFramePermissions": []
+}
