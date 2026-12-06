@@ -43,7 +43,7 @@ export const envSchema = z
       .regex(byteSizeRegex, 'JSON_BODY_LIMIT must be a size like 100kb or 1mb')
       .default('100kb'),
     RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),
-    RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(120),
+    RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(600),
     SCAN_MAX_PAGES_DEFAULT: z.coerce.number().int().positive().default(8),
     SCAN_MAX_PAGES_LIMIT: z.coerce.number().int().positive().default(20),
     SCAN_MAX_DEPTH: z.coerce.number().int().positive().default(3),

@@ -15,7 +15,7 @@ describe('Environment validation (parseEnv)', () => {
     expect(config.databasePath).toBe('./data/silentguard.db');
     expect(config.jsonBodyLimit).toBe('100kb');
     expect(config.rateLimitWindowMs).toBe(60000);
-    expect(config.rateLimitMaxRequests).toBe(120);
+    expect(config.rateLimitMaxRequests).toBe(600);
     expect(config.scanMaxPagesDefault).toBe(8);
     expect(config.scanMaxPagesLimit).toBe(20);
     expect(config.geminiApiKey).toBe('');

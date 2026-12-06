@@ -43,7 +43,7 @@ See [`.env.example`](./.env.example) for all supported variables:
 | `DATABASE_PATH` | `./data/silentguard.db` | SQLite file path (or `:memory:` for tests) |
 | `JSON_BODY_LIMIT` | `100kb` | Maximum JSON request body size |
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Rate limit window in milliseconds |
-| `RATE_LIMIT_MAX_REQUESTS` | `120` | Max requests per IP per window (excludes `/health`) |
+| `RATE_LIMIT_MAX_REQUESTS` | `600` | Max requests per IP per window (excludes `GET /health` and `GET /api/v1/scans/:scanId`) |
 | `SCAN_MAX_PAGES_DEFAULT` | `8` | Default page cap per scan |
 | `SCAN_MAX_PAGES_LIMIT` | `20` | Server-enforced hard page cap |
 | `SCAN_MAX_DEPTH` | `3` | Maximum internal crawl depth |

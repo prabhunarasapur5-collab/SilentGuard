@@ -1,6 +1,20 @@
 import rateLimit from 'express-rate-limit';
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import type { EnvConfig } from '../config/env';
+
+const SCAN_POLLING_PATH_REGEX = /^\/api\/v1\/scans\/[^/]+\/?$/;
+
+export function shouldSkipRateLimit(req: Request): boolean {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return false;
+  }
+
+  if (req.path === '/health' || req.path === '/health/') {
+    return true;
+  }
+
+  return SCAN_POLLING_PATH_REGEX.test(req.path);
+}
 
 export function createRateLimitMiddleware(env: EnvConfig): RequestHandler {
   return rateLimit({
@@ -8,7 +22,7 @@ export function createRateLimitMiddleware(env: EnvConfig): RequestHandler {
     limit: env.rateLimitMaxRequests,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
-    skip: (req) => req.path === '/health',
+    skip: shouldSkipRateLimit,
     handler: (req, res) => {
       res.status(429).json({
         error: {

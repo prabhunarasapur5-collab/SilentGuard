@@ -132,4 +132,26 @@ describe('GET /health and error middleware', () => {
       },
     });
   });
+
+  it('skips rate limiting for GET /health and read-only scan polling (GET /api/v1/scans/:scanId)', async () => {
+    const app = createTestApp({ RATE_LIMIT_MAX_REQUESTS: '2' });
+
+    for (let i = 0; i < 6; i += 1) {
+      const healthRes = await request(app).get('/health');
+      expect(healthRes.status).toBe(200);
+
+      // Scan polling returns 404 for unknown ID here, never 429.
+      const pollRes = await request(app).get('/api/v1/scans/scn_polling_test');
+      expect(pollRes.status).toBe(404);
+    }
+
+    // Other scan sub-routes remain subject to rate limiting.
+    await request(app).get('/api/v1/scans/scn_polling_test/issues');
+    await request(app).get('/api/v1/scans/scn_polling_test/issues');
+    const limitedSubroute = await request(app).get(
+      '/api/v1/scans/scn_polling_test/issues',
+    );
+    expect(limitedSubroute.status).toBe(429);
+    expect(limitedSubroute.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+  });
 });
