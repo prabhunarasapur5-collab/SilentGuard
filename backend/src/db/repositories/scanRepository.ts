@@ -159,6 +159,69 @@ export class ScanRepository {
     return row ? mapScanRow(row) : null;
   }
 
+  listByProjectId(
+    projectId: string,
+    limit: number,
+    offset: number,
+  ): { items: Scan[]; total: number } {
+    const countRow = this.db
+      .prepare('SELECT COUNT(*) AS total FROM scans WHERE project_id = ?')
+      .get(projectId) as { total: number };
+
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM scans
+         WHERE project_id = ?
+         ORDER BY started_at DESC, rowid DESC
+         LIMIT ? OFFSET ?`,
+      )
+      .all(projectId, limit, offset) as ScanRow[];
+
+    return {
+      items: rows.map(mapScanRow),
+      total: Number(countRow.total),
+    };
+  }
+
+  listCheckResultsByScanId(
+    scanId: string,
+  ): Array<{
+    checkId: string;
+    pageUrl: string;
+    normalizedPageUrl: string;
+    status: string;
+  }> {
+    const rows = this.db
+      .prepare(
+        `SELECT check_id, page_url, normalized_page_url, status
+         FROM scan_check_results
+         WHERE scan_id = ?`,
+      )
+      .all(scanId) as Array<{
+      check_id: string;
+      page_url: string;
+      normalized_page_url: string;
+      status: string;
+    }>;
+
+    return rows.map((row) => ({
+      checkId: row.check_id,
+      pageUrl: row.page_url,
+      normalizedPageUrl: row.normalized_page_url,
+      status: row.status,
+    }));
+  }
+
+  listFailedPageUrlsByScanId(scanId: string): string[] {
+    const rows = this.db
+      .prepare(
+        `SELECT normalized_url FROM scan_pages
+         WHERE scan_id = ? AND load_success = 0`,
+      )
+      .all(scanId) as Array<{ normalized_url: string }>;
+    return rows.map((r) => r.normalized_url);
+  }
+
   findOptionsById(scanId: string): NormalizedScanOptions | null {
     const row = this.db
       .prepare('SELECT options_json FROM scans WHERE id = ?')
@@ -313,11 +376,29 @@ export class ScanRepository {
     let resolvedKind: ScanKind = 'follow_up';
 
     const tx = this.db.transaction(() => {
-      const priorCompleted = this.hasCompletedScan(
-        input.projectId,
-        input.scanId,
-      );
-      resolvedKind = priorCompleted ? 'follow_up' : 'baseline';
+      const priorBaseline = this.db
+        .prepare(
+          `SELECT id FROM scans
+           WHERE project_id = ? AND status = 'completed' AND scan_kind = 'baseline' AND id != ?
+           ORDER BY completed_at ASC, rowid ASC
+           LIMIT 1`,
+        )
+        .get(input.projectId, input.scanId) as { id: string } | undefined;
+
+      const priorAnyCompleted = priorBaseline
+        ? true
+        : this.hasCompletedScan(input.projectId, input.scanId);
+      resolvedKind = priorAnyCompleted ? 'follow_up' : 'baseline';
+
+      const baselineFingerprints = new Set<string>();
+      if (priorBaseline) {
+        const fpRows = this.db
+          .prepare('SELECT fingerprint FROM issues WHERE scan_id = ?')
+          .all(priorBaseline.id) as Array<{ fingerprint: string }>;
+        for (const r of fpRows) {
+          baselineFingerprints.add(r.fingerprint);
+        }
+      }
 
       updateScanStmt.run(
         resolvedKind,
@@ -366,6 +447,12 @@ export class ScanRepository {
       }
 
       for (const issue of input.issues) {
+        const effectiveStatus =
+          resolvedKind === 'follow_up' &&
+          baselineFingerprints.has(issue.fingerprint)
+            ? 'persistent'
+            : issue.status;
+
         insertIssueStmt.run(
           issue.id,
           input.scanId,
@@ -376,7 +463,7 @@ export class ScanRepository {
           issue.category,
           issue.severity,
           issue.confidence,
-          issue.status,
+          effectiveStatus,
           issue.pageUrl,
           issue.observedAt,
           issue.suggestedInvestigation,

@@ -2,6 +2,7 @@ import type { EnvConfig } from '../config/env';
 import type { CheckRepository } from '../db/repositories/checkRepository';
 import type { ScanRepository } from '../db/repositories/scanRepository';
 import { evaluateDetectionRules } from '../detection/rules';
+import type { DiagnosticService } from '../diagnostics/diagnosticService';
 import { AppError } from '../middleware/errorHandler';
 import {
   runPlaywrightScan,
@@ -24,6 +25,7 @@ export interface ScanWorkerDeps {
   env: EnvConfig;
   scanRepo: ScanRepository;
   checkRepo: CheckRepository;
+  diagnosticService?: DiagnosticService;
   dnsLookup?: DnsLookupFn;
   allowLoopbackForTest?: boolean;
   scanExecutor?: ScanExecutorFn;
@@ -191,8 +193,33 @@ export class ScanWorker {
       safeUpdateProgress(
         'generating_diagnostics',
         95,
-        'Preparing scan evidence summary',
+        'Generating evidence-grounded diagnostic report',
       );
+
+      if (this.deps.diagnosticService) {
+        await this.deps.diagnosticService.generateAndSaveReport({
+          scanId,
+          targetUrl: scan.targetUrl,
+          summary: {
+            healthScore: null,
+            critical: evaluated.severityCounts.critical,
+            high: evaluated.severityCounts.high,
+            medium: evaluated.severityCounts.medium,
+            low: evaluated.severityCounts.low,
+            info: evaluated.severityCounts.info,
+            pagesChecked: scanResult.pagesChecked,
+            requestsChecked: scanResult.requestsChecked,
+            durationMs: scanResult.durationMs,
+          },
+          issues: evaluated.issues,
+          unreachableUrls: evaluated.unreachableUrls,
+          notEvaluatedCheckIds: evaluated.notEvaluatedCheckIds,
+        });
+      }
+
+      if (this.isShuttingDown) {
+        return;
+      }
 
       this.deps.scanRepo.completeScan({
         scanId,

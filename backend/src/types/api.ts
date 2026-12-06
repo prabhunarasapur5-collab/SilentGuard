@@ -137,3 +137,51 @@ export interface Pagination {
   offset: number;
   total: number;
 }
+
+export interface LikelyCause {
+  text: string;
+  confidence: Confidence;
+  basedOnIssueIds: string[];
+}
+
+export interface DiagnosticReport {
+  scanId: string;
+  generatedAt: string;
+  summary: string;
+  keyFindings: string[];
+  likelyCauses: LikelyCause[];
+  recommendedActions: string[];
+  limitations: string[];
+}
+
+export interface PerformanceMetricDelta {
+  before: number;
+  after: number;
+  delta: number;
+  deltaPercent: number | null;
+}
+
+export interface ScanComparison {
+  projectId: string;
+  baselineScanId: string;
+  currentScanId: string;
+  comparedAt: string;
+  issueCounts: {
+    new: number;
+    resolved: number;
+    persistent: number;
+    unknown: number;
+  };
+  healthScore: {
+    before: number | null;
+    after: number | null;
+    delta: number | null;
+  };
+  performance: {
+    loadTimeMs: PerformanceMetricDelta | null;
+  };
+  newIssues: DetectedIssue[];
+  resolvedIssues: DetectedIssue[];
+  persistentIssues: DetectedIssue[];
+  unknownIssues: DetectedIssue[];
+}

@@ -46,5 +46,11 @@ export function createProjectsRouter(deps: ProjectsRouterDeps): Router {
     res.status(202).json({ scan });
   });
 
+  router.get('/projects/:projectId/scans', (req, res) => {
+    const projectId = String(req.params.projectId);
+    const result = deps.scanService.listProjectScans(projectId, req.query);
+    res.status(200).json(result);
+  });
+
   return router;
 }

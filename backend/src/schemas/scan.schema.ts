@@ -39,3 +39,31 @@ export function normalizeScanOptions(
     captureScreenshots: false,
   };
 }
+
+export const listIssuesQuerySchema = z.object({
+  severity: z
+    .enum(['critical', 'high', 'medium', 'low', 'info'])
+    .optional(),
+  status: z.enum(['new', 'persistent', 'resolved']).optional(),
+  limit: z.coerce
+    .number()
+    .int('limit must be an integer')
+    .min(1, 'limit must be at least 1')
+    .max(100, 'limit must be at most 100')
+    .default(50),
+  offset: z.coerce
+    .number()
+    .int('offset must be an integer')
+    .min(0, 'offset must be at least 0')
+    .default(0),
+});
+
+export const compareScansQuerySchema = z.object({
+  against: z
+    .string({ required_error: 'against query parameter is required' })
+    .trim()
+    .min(1, 'against query parameter is required'),
+});
+
+export type ListIssuesQuery = z.infer<typeof listIssuesQuerySchema>;
+export type CompareScansQuery = z.infer<typeof compareScansQuerySchema>;

@@ -33,16 +33,50 @@ interface EvidenceRow {
   details_json: string | null;
 }
 
+export interface ListIssuesFilter {
+  severity?: Severity;
+  status?: IssueStatus;
+  limit?: number;
+  offset?: number;
+}
+
 export class IssueRepository {
   constructor(private readonly db: SqliteDatabase) {}
 
   listByScanId(scanId: string): DetectedIssue[] {
+    return this.listFilteredByScanId(scanId, { limit: 1000, offset: 0 }).items;
+  }
+
+  listFilteredByScanId(
+    scanId: string,
+    filter: ListIssuesFilter,
+  ): { items: DetectedIssue[]; total: number } {
+    const conditions: string[] = ['scan_id = ?'];
+    const params: Array<string | number> = [scanId];
+
+    if (filter.severity) {
+      conditions.push('severity = ?');
+      params.push(filter.severity);
+    }
+    if (filter.status) {
+      conditions.push('status = ?');
+      params.push(filter.status);
+    }
+
+    const whereClause = conditions.join(' AND ');
+    const countRow = this.db
+      .prepare(`SELECT COUNT(*) AS total FROM issues WHERE ${whereClause}`)
+      .get(...params) as { total: number };
+
+    const limit = filter.limit ?? 50;
+    const offset = filter.offset ?? 0;
+
     const issueRows = this.db
       .prepare(
         `SELECT id, fingerprint, title, description, category, severity, confidence,
                 status, page_url, observed_at, suggested_investigation, diagnostic
          FROM issues
-         WHERE scan_id = ?
+         WHERE ${whereClause}
          ORDER BY
            CASE severity
              WHEN 'critical' THEN 0
@@ -51,23 +85,27 @@ export class IssueRepository {
              WHEN 'low' THEN 3
              ELSE 4
            END ASC,
-           observed_at ASC`,
+           observed_at ASC,
+           id ASC
+         LIMIT ? OFFSET ?`,
       )
-      .all(scanId) as IssueRow[];
+      .all(...params, limit, offset) as IssueRow[];
 
     if (issueRows.length === 0) {
-      return [];
+      return { items: [], total: Number(countRow.total) };
     }
+
+    const placeholders = issueRows.map(() => '?').join(', ');
+    const issueIds = issueRows.map((r) => r.id);
 
     const evidenceRows = this.db
       .prepare(
-        `SELECT e.issue_id, e.type, e.timestamp, e.message, e.url, e.http_status, e.details_json
-         FROM evidence e
-         INNER JOIN issues i ON i.id = e.issue_id
-         WHERE i.scan_id = ?
-         ORDER BY e.timestamp ASC`,
+        `SELECT issue_id, type, timestamp, message, url, http_status, details_json
+         FROM evidence
+         WHERE issue_id IN (${placeholders})
+         ORDER BY timestamp ASC`,
       )
-      .all(scanId) as EvidenceRow[];
+      .all(...issueIds) as EvidenceRow[];
 
     const evidenceByIssue = new Map<string, IssueEvidence[]>();
     for (const row of evidenceRows) {
@@ -98,20 +136,23 @@ export class IssueRepository {
       evidenceByIssue.set(row.issue_id, list);
     }
 
-    return issueRows.map((row) => ({
-      id: row.id,
-      fingerprint: row.fingerprint,
-      title: row.title,
-      description: row.description,
-      category: row.category,
-      severity: row.severity,
-      confidence: row.confidence,
-      status: row.status,
-      pageUrl: row.page_url,
-      evidence: evidenceByIssue.get(row.id) ?? [],
-      observedAt: row.observed_at,
-      suggestedInvestigation: row.suggested_investigation,
-      diagnostic: row.diagnostic,
-    }));
+    return {
+      items: issueRows.map((row) => ({
+        id: row.id,
+        fingerprint: row.fingerprint,
+        title: row.title,
+        description: row.description,
+        category: row.category,
+        severity: row.severity,
+        confidence: row.confidence,
+        status: row.status,
+        pageUrl: row.page_url,
+        evidence: evidenceByIssue.get(row.id) ?? [],
+        observedAt: row.observed_at,
+        suggestedInvestigation: row.suggested_investigation,
+        diagnostic: row.diagnostic,
+      })),
+      total: Number(countRow.total),
+    };
   }
 }
