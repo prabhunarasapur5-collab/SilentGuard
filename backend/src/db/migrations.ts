@@ -168,6 +168,14 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_evidence_issue_id ON evidence(issue_id);
     `,
   },
+  {
+    version: 2,
+    name: 'add_scan_metadata_columns',
+    sql: `
+      ALTER TABLE scans ADD COLUMN unreachable_urls_json TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE scans ADD COLUMN not_evaluated_check_ids_json TEXT NOT NULL DEFAULT '[]';
+    `,
+  },
 ];
 
 /**

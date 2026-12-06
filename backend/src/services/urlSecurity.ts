@@ -321,6 +321,46 @@ export function parseAndNormalizeHttpUrl(
   return { parsed, normalizedUrl, hostname };
 }
 
+export interface ValidatePublicUrlOptions {
+  allowLoopbackForTest?: boolean;
+}
+
+function isLoopbackIp(ip: string): boolean {
+  const cleaned = stripIpv6Brackets(ip.trim());
+  const zoneIndex = cleaned.indexOf('%');
+  const withoutZone = zoneIndex >= 0 ? cleaned.slice(0, zoneIndex) : cleaned;
+
+  if (net.isIPv4(withoutZone)) {
+    const num = ipv4ToUint32(withoutZone);
+    return num !== null && inIpv4Cidr(num, '127.0.0.0', 8);
+  }
+  if (net.isIPv6(withoutZone)) {
+    const hextets = parseIpv6Hextets(withoutZone);
+    if (!hextets) return false;
+    const [h0, h1, h2, h3, h4, h5, h6, h7] = hextets;
+    if (
+      h0 === 0 &&
+      h1 === 0 &&
+      h2 === 0 &&
+      h3 === 0 &&
+      h4 === 0 &&
+      h5 === 0 &&
+      h6 === 0 &&
+      h7 === 1
+    ) {
+      return true;
+    }
+    if (h0 === 0 && h1 === 0 && h2 === 0 && h3 === 0 && h4 === 0 && h5 === 0xffff) {
+      return inIpv4Cidr(
+        ipv4ToUint32(ipv4FromTwoHextets(h6!, h7!)) ?? 0,
+        '127.0.0.0',
+        8,
+      );
+    }
+  }
+  return false;
+}
+
 /**
  * Validates that a URL is an absolute public HTTP/HTTPS target safe against SSRF,
  * including resolving DNS and verifying every returned IPv4/IPv6 address.
@@ -329,13 +369,17 @@ export async function validatePublicUrl(
   rawUrl: string,
   dnsLookup: DnsLookupFn = defaultDnsLookup,
   fieldName = 'url',
+  options: ValidatePublicUrlOptions = {},
 ): Promise<ValidatedUrlResult> {
   const { parsed, normalizedUrl, hostname } = parseAndNormalizeHttpUrl(
     rawUrl,
     fieldName,
   );
 
-  if (isBlockedHostname(hostname)) {
+  const allowLoopback = options.allowLoopbackForTest === true;
+  const isLocalhostName = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+
+  if (isBlockedHostname(hostname) && !(allowLoopback && hostname === 'localhost')) {
     throw validationError(
       fieldName,
       'Target hostname is blocked for security reasons',
@@ -347,7 +391,8 @@ export async function validatePublicUrl(
   const hostWithoutZone = zoneIndex >= 0 ? hostname.slice(0, zoneIndex) : hostname;
 
   if (net.isIP(hostWithoutZone) !== 0) {
-    if (isBlockedIp(hostname)) {
+    const blocked = isBlockedIp(hostname) && !(allowLoopback && isLoopbackIp(hostname));
+    if (blocked) {
       throw validationError(
         fieldName,
         'Target IP address is in a blocked range',
@@ -360,6 +405,15 @@ export async function validatePublicUrl(
       origin: parsed.origin,
       hostname,
       resolvedAddresses: [hostWithoutZone],
+    };
+  }
+
+  if (allowLoopback && isLocalhostName) {
+    return {
+      normalizedUrl,
+      origin: parsed.origin,
+      hostname,
+      resolvedAddresses: ['127.0.0.1'],
     };
   }
 
@@ -384,7 +438,10 @@ export async function validatePublicUrl(
 
   const resolvedAddresses: string[] = [];
   for (const record of records) {
-    if (isBlockedIp(record.address)) {
+    const blocked =
+      isBlockedIp(record.address) &&
+      !(allowLoopback && isLoopbackIp(record.address));
+    if (blocked) {
       throw validationError(
         fieldName,
         'Target hostname resolved to a blocked IP address',

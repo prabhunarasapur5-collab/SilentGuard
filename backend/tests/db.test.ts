@@ -55,9 +55,12 @@ describe('SQLite connection and migrations', () => {
     );
 
     const migrations = db
-      .prepare('SELECT version, name FROM schema_migrations')
+      .prepare('SELECT version, name FROM schema_migrations ORDER BY version ASC')
       .all() as Array<{ version: number; name: string }>;
-    expect(migrations).toEqual([{ version: 1, name: 'initial_schema' }]);
+    expect(migrations).toEqual([
+      { version: 1, name: 'initial_schema' },
+      { version: 2, name: 'add_scan_metadata_columns' },
+    ]);
   });
 
   it('creates parent directories for file-backed databases and enforces constraints', () => {

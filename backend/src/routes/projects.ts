@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import type { CheckService } from '../services/checkService';
 import type { ProjectService } from '../services/projectService';
+import type { ScanService } from '../services/scanService';
 
 export interface ProjectsRouterDeps {
   projectService: ProjectService;
   checkService: CheckService;
+  scanService: ScanService;
 }
 
 export function createProjectsRouter(deps: ProjectsRouterDeps): Router {
@@ -36,6 +38,12 @@ export function createProjectsRouter(deps: ProjectsRouterDeps): Router {
     const projectId = String(req.params.projectId);
     const items = deps.checkService.replaceChecksForProject(projectId, req.body);
     res.status(200).json({ items });
+  });
+
+  router.post('/projects/:projectId/scans', (req, res) => {
+    const projectId = String(req.params.projectId);
+    const scan = deps.scanService.startScan(projectId, req.body);
+    res.status(202).json({ scan });
   });
 
   return router;

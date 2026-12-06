@@ -15,13 +15,14 @@ Backend REST API for **SilentGuard**, implemented in Node.js + TypeScript + Expr
    cd backend
    ```
 
-2. Install dependencies:
+2. Install dependencies and the Playwright Chromium browser binary:
 
    ```bash
-   npm install
+   npm.cmd install
+   npx.cmd playwright install chromium
    ```
 
-   > **Windows PowerShell note:** If `npm` fails with a `PSSecurityException` on `npm.ps1`, run `npm.cmd` instead (for example `npm.cmd install`, `npm.cmd run test`).
+   > **Windows PowerShell note:** If `npm` fails with a `PSSecurityException` on `npm.ps1`, run `npm.cmd` and `npx.cmd` instead.
 
 3. Create your local `.env` file from `.env.example`:
 

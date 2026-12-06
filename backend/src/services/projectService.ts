@@ -16,6 +16,7 @@ export class ProjectService {
   constructor(
     private readonly projectRepo: ProjectRepository,
     private readonly dnsLookup: DnsLookupFn = defaultDnsLookup,
+    private readonly allowLoopbackForTest = false,
   ) {}
 
   async createProject(rawBody: unknown): Promise<Project> {
@@ -24,6 +25,7 @@ export class ProjectService {
       parsed.url,
       this.dnsLookup,
       'url',
+      { allowLoopbackForTest: this.allowLoopbackForTest },
     );
 
     const now = new Date().toISOString();
